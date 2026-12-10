@@ -43,7 +43,7 @@ To try it locally, run `npm run example` and open `/example/`.
 
 ## The terminal object
 
-`print(text, cls)`, `printNode(node)`, `span(text, cls)`, `link(text, command)`, `links(label, commands)`, `spinner(line)` (it returns `stop`), `panel(html, label)` (for trusted HTML), `echo`, `clear`, `run(line)`, `ask(options, onAnswer)` and `endAsk()` (for one line of free text), `start(welcome)`, `setApp(app)` and `versions()`.
+`print(text, cls)`, `printNode(node)`, `span(text, cls)`, `link(text, command)`, `links(label, commands)`, `spinner(line)` (it returns `stop`), `panel(html, label)` (for trusted HTML), `echo`, `clear`, `run(line)`, `prompt(question)` (ask the user something and `await` the reply; `null` if they cancel), `ask(options, onAnswer)` and `endAsk()` (the lower-level version), `start(welcome)`, `setApp(app)` and `versions()`.
 
 The classes `ok`, `err` and `dim` colour a line. Override the CSS variables in `:root` to re-theme it.
 
