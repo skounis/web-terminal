@@ -22,6 +22,7 @@ body { font: 14px/1.5 var(--mono); display: flex; flex-direction: column; }
 }
 .term-header .dot { width: 12px; height: 12px; border-radius: 50%; }
 .term-header .title { margin-left: 8px; }
+.term-header .versions { margin-left: auto; }
 
 .term-screen { flex: 1; overflow-y: auto; padding: 16px; }
 .line { white-space: pre-wrap; word-break: break-word; min-height: 1.5em; }

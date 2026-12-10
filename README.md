@@ -16,6 +16,7 @@ const term = createTerminal({
   root: document.body,
   title: "my app",
   prompt: "me $",
+  app: { name: "my-app", version: "1.0.0" },
   commands: [
     { name: "hello", args: [{ name: "NAME" }], flags: { loud: "shout it" }, help: "say hello",
       run: ({ args, flags }, t) => t.print(`Hello, ${args.name ?? "world"}!`, "ok") },
@@ -38,11 +39,11 @@ To try it locally, run `npm run example` and open `/example/`.
 | `run(ctx, term)` | `ctx = { args, flags }`. It may be async: the terminal stays busy until it finishes. |
 | `hidden`, `gated` | `hidden` leaves it out of help; `gated: false` lets the email gate skip it |
 
-`help` and `clear` are built in. An app can replace either by declaring a command with the same name.
+`help`, `clear` and `version` are built in. `version` (and the header) show `app.name` and `app.version` next to the library's own `VERSION`; if the app version arrives later, call `term.setApp({ version })`. An app can replace any of them by declaring a command with the same name.
 
 ## The terminal object
 
-`print(text, cls)`, `printNode(node)`, `span(text, cls)`, `link(text, command)`, `links(label, commands)`, `spinner(line)` (it returns `stop`), `panel(html, label)` (for trusted HTML), `echo`, `clear`, `run(line)`, `ask(options, onAnswer)` and `endAsk()` (for one line of free text), and `start(welcome)`.
+`print(text, cls)`, `printNode(node)`, `span(text, cls)`, `link(text, command)`, `links(label, commands)`, `spinner(line)` (it returns `stop`), `panel(html, label)` (for trusted HTML), `echo`, `clear`, `run(line)`, `ask(options, onAnswer)` and `endAsk()` (for one line of free text), `start(welcome)`, `setApp(app)` and `versions()`.
 
 The classes `ok`, `err` and `dim` colour a line. Override the CSS variables in `:root` to re-theme it.
 

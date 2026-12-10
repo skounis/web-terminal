@@ -16,12 +16,19 @@
 // A command's run(ctx, term) gets the parsed { args, flags } and this terminal.
 // While it runs (async included) the terminal is busy and refuses new commands.
 //
+// `app: { name, version }` is shown by the built-in `version` command and in
+// the header. If the version is only known later (e.g. from a server), call
+// term.setApp({ version }).
+//
 // A plugin is { commands?, beforeRun?(cmd, text, term) }. beforeRun returns
 // false to stop a command (the email gate in gate.js does this).
 
 import { createShell } from "./shell.js";
 
-export function createTerminal({ root, title = "", prompt = "$", commands = [], plugins = [], help = {} }) {
+/** This library's version. Kept equal to package.json (checked by a test). */
+export const VERSION = "0.2.0";
+
+export function createTerminal({ root, title = "", prompt = "$", app = {}, commands = [], plugins = [], help = {} }) {
   root.insertAdjacentHTML(
     "beforeend",
     `<header class="term-header">
@@ -29,6 +36,7 @@ export function createTerminal({ root, title = "", prompt = "$", commands = [], 
        <span class="dot" style="background:#ffbd2e"></span>
        <span class="dot" style="background:#27c93f"></span>
        <span class="title"></span>
+       <span class="versions"></span>
      </header>
      <main class="term-screen" aria-live="polite">
        <div class="term-out"></div>
@@ -44,6 +52,18 @@ export function createTerminal({ root, title = "", prompt = "$", commands = [], 
   const promptEl = root.querySelector(".inputline .prompt");
   root.querySelector(".term-header .title").textContent = title;
   promptEl.textContent = prompt;
+  const versionsEl = root.querySelector(".term-header .versions");
+
+  /** "thesis v0.0.4 · web-terminal v0.2.0" (the app part only when known). */
+  function versions() {
+    const appPart = app.name ? `${app.name}${app.version ? ` v${String(app.version).replace(/^v/, "")}` : ""}` : "";
+    return [appPart, `web-terminal v${VERSION}`].filter(Boolean).join(" · ");
+  }
+  function setApp(next) {
+    app = { ...app, ...next };
+    versionsEl.textContent = versions();
+  }
+  setApp({});
 
   let busy = false;
   let capture = null; // when set, Enter goes to this handler instead of run()
@@ -119,6 +139,7 @@ export function createTerminal({ root, title = "", prompt = "$", commands = [], 
   const builtins = [
     { name: "help", aliases: ["?"], gated: false, help: "show the commands", run: () => showHelp() },
     { name: "clear", gated: false, help: "clear the screen", run: () => clear() },
+    { name: "version", gated: false, help: "show the app and terminal versions", run: () => print(versions(), "dim") },
   ];
   const appNames = new Set(commands.flatMap((c) => [c.name, ...(c.aliases ?? [])]));
   const all = [
@@ -213,6 +234,6 @@ export function createTerminal({ root, title = "", prompt = "$", commands = [], 
     if (welcome) await welcome(api);
   }
 
-  const api = { print, printNode, span, echo, link, links, spinner, panel, clear, run, ask, endAsk, start, shell };
+  const api = { print, printNode, span, echo, link, links, spinner, panel, clear, run, ask, endAsk, start, setApp, versions, shell };
   return api;
 }

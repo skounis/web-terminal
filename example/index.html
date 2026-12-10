@@ -18,6 +18,7 @@ const term = createTerminal({
   root: document.body,
   title: "example — web-terminal",
   prompt: "me $",
+  app: { name: "example", version: "1.0.0" },
   commands: [
     { name: "hello", args: [{ name: "NAME" }], flags: { loud: "shout it" },
       help: "say hello",
@@ -40,7 +41,7 @@ const term = createTerminal({
 
 term.start((t) => {
   t.print("web-terminal example. Type help, or click one:", "dim");
-  t.links("Try  ", ["help", "hello Stavros --loud", "projects"]);
+  t.links("Try  ", ["help", "hello Stavros --loud", "projects", "version"]);
   t.print("");
 });
 </script>
