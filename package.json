@@ -1,6 +1,6 @@
 {
   "name": "web-terminal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A small, dependency-free terminal-style UI for web apps, with commands declared in a table.",
   "type": "module",
   "exports": {
@@ -18,6 +18,7 @@
   "license": "UNLICENSED",
   "private": true,
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
