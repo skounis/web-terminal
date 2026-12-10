@@ -26,6 +26,11 @@ const term = createTerminal({
         const text = `Hello, ${args.name ?? "world"}!`;
         t.print(flags.loud ? text.toUpperCase() : text, "ok");
       } },
+    { name: "greet", help: "asks your name, then greets you (term.prompt)",
+      run: async (_, t) => {
+        const name = await t.prompt("What's your name?");
+        t.print(name ? `Nice to meet you, ${name}.` : "Maybe next time.", "ok");
+      } },
     { name: "projects", aliases: ["ls"], help: "list projects",
       run: (_, t) => PROJECTS.forEach((p) => t.print("  ").appendChild(t.link(p, `open ${p}`))) },
     { name: "open", args: [{ name: "PROJECT", required: true, choices: () => PROJECTS }],

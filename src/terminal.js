@@ -26,7 +26,7 @@
 import { createShell } from "./shell.js";
 
 /** This library's version. Kept equal to package.json (checked by a test). */
-export const VERSION = "0.3.0";
+export const VERSION = "0.4.0";
 
 export function createTerminal({ root, title = "", prompt = "$", app = {}, commands = [], plugins = [], help = {} }) {
   root.insertAdjacentHTML(
@@ -190,6 +190,23 @@ export function createTerminal({ root, title = "", prompt = "$", app = {}, comma
     input.placeholder = placeholder;
   }
 
+  /**
+   * Ask the user a question and wait for the reply: the general way for any
+   * command to get an answer back. Resolves with the reply, or null when the
+   * user types nothing or "cancel".
+   *
+   *   const ticker = await term.prompt("Which stock do you mean?");
+   */
+  function promptUser(question, { placeholder = "your reply, or cancel", label = "reply:" } = {}) {
+    if (question) print(`  ${question}`);
+    return new Promise((resolve) => {
+      ask({ prompt: label, placeholder, blockedMessage: "Reply to the question first, or type cancel." }, (reply) => {
+        endAsk();
+        resolve(!reply || reply.toLowerCase() === "cancel" ? null : reply);
+      });
+    });
+  }
+
   function endAsk() {
     capture = null;
     promptEl.textContent = prompt;
@@ -234,6 +251,6 @@ export function createTerminal({ root, title = "", prompt = "$", app = {}, comma
     if (welcome) await welcome(api);
   }
 
-  const api = { print, printNode, span, echo, link, links, spinner, panel, clear, run, ask, endAsk, start, setApp, versions, shell };
+  const api = { print, printNode, span, echo, link, links, spinner, panel, clear, run, ask, prompt: promptUser, endAsk, start, setApp, versions, shell };
   return api;
 }
