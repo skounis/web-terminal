@@ -1,0 +1,24 @@
+{
+  "name": "web-terminal",
+  "version": "0.1.0",
+  "description": "A small, dependency-free terminal-style UI for web apps, with commands declared in a table.",
+  "type": "module",
+  "exports": {
+    "./terminal.js": "./src/terminal.js",
+    "./shell.js": "./src/shell.js",
+    "./gate.js": "./src/gate.js",
+    "./terminal.css": "./src/terminal.css"
+  },
+  "files": ["src"],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "example": "npx --yes serve ."
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

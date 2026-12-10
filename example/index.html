@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>web-terminal example</title>
+<link rel="stylesheet" href="../src/terminal.css">
+</head>
+<body>
+<script type="module">
+// A complete app: a title, a prompt and a command table. Everything else
+// (input, history, help, Tab completion, errors) comes from the library.
+import { createTerminal } from "../src/terminal.js";
+
+const PROJECTS = ["taru", "amrs", "web-terminal"];
+
+const term = createTerminal({
+  root: document.body,
+  title: "example — web-terminal",
+  prompt: "me $",
+  commands: [
+    { name: "hello", args: [{ name: "NAME" }], flags: { loud: "shout it" },
+      help: "say hello",
+      run: ({ args, flags }, t) => {
+        const text = `Hello, ${args.name ?? "world"}!`;
+        t.print(flags.loud ? text.toUpperCase() : text, "ok");
+      } },
+    { name: "projects", aliases: ["ls"], help: "list projects",
+      run: (_, t) => PROJECTS.forEach((p) => t.print("  ").appendChild(t.link(p, `open ${p}`))) },
+    { name: "open", args: [{ name: "PROJECT", required: true, choices: () => PROJECTS }],
+      help: "show one project",
+      run: async ({ args }, t) => {
+        const stop = t.spinner(t.print("Loading ", "dim"));
+        await new Promise((r) => setTimeout(r, 600));
+        stop();
+        t.panel(`<h2>${args.project}</h2><p>Rendered HTML goes in a panel.</p>`, `projects/${args.project}`);
+      } },
+  ],
+});
+
+term.start((t) => {
+  t.print("web-terminal example. Type help, or click one:", "dim");
+  t.links("Try  ", ["help", "hello Stavros --loud", "projects"]);
+  t.print("");
+});
+</script>
+</body>
+</html>
