@@ -33,7 +33,7 @@ To try it locally, run `npm run example` and open `/example/`.
 | Field | Meaning |
 | --- | --- |
 | `name`, `aliases` | what the user types |
-| `args` | positional arguments, in order: `{ name, key?, required?, upper?, choices?(), suggest?() }`. `choices` validates and completes; `suggest` only completes. |
+| `args` | positional arguments, in order: `{ name, key?, required?, upper?, rest?, choices?(), suggest?() }`. `choices` validates and completes; `suggest` only completes. `rest: true` (last argument only) takes the rest of the line as free text, e.g. `ask is NVDA expensive?`; a `--word` the command doesn't declare stays part of that text. |
 | `flags` | `{ flagName: "help text" }`. They arrive as `flags.flagName` (true or false), and an unknown `--flag` is an error. |
 | `help` | one line for `help` |
 | `run(ctx, term)` | `ctx = { args, flags }`. It may be async: the terminal stays busy until it finishes. |

@@ -13,6 +13,7 @@ const commands: Command[] = [
     run: vi.fn(),
   },
   { name: "tickers", aliases: ["list"], args: [{ name: "LIST", choices: () => LISTS }], help: "lists", run: vi.fn() },
+  { name: "ask", args: [{ name: "QUESTION", required: true, rest: true }], flags: { sample: "offline" }, help: "free text", run: vi.fn(), hidden: true },
 ];
 const shell = createShell(commands);
 
@@ -38,6 +39,16 @@ describe("parse", () => {
     expect(shell.parse("dance").error).toMatch(/Unknown command: dance/);
     expect(shell.parse("score nvda --fast").error).toMatch(/Unknown option --fast/);
     expect(shell.parse("tickers losers").error).toMatch(/Try: active \| gainers/);
+  });
+});
+
+describe("rest-of-line argument", () => {
+  it("takes the free text, keeps case and unknown --words, still reads known flags", () => {
+    expect(shell.parse("ask Is NVDA --really expensive? --sample").ctx).toEqual({
+      args: { question: "Is NVDA --really expensive?" },
+      flags: { sample: true },
+    });
+    expect(shell.parse("ask").error).toBe("usage: ask <QUESTION...> [--sample]");
   });
 });
 

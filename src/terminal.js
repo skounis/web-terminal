@@ -26,7 +26,7 @@
 import { createShell } from "./shell.js";
 
 /** This library's version. Kept equal to package.json (checked by a test). */
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 
 export function createTerminal({ root, title = "", prompt = "$", app = {}, commands = [], plugins = [], help = {} }) {
   root.insertAdjacentHTML(
