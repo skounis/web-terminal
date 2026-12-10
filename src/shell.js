@@ -14,12 +14,13 @@
  * Split a typed line into a command name, positional words and --flags.
  * "score nvda --sample" -> { name: "score", words: ["nvda"], flags: { sample: true } }
  */
-export function tokenize(line) {
+export function tokenize(line, keepFlag = () => true) {
   const [name = "", ...rest] = line.trim().split(/\s+/).filter(Boolean);
   const words = [];
   const flags = {};
   for (const token of rest) {
-    if (token.startsWith("--") && token.length > 2) flags[token.slice(2).toLowerCase()] = true;
+    const flag = token.startsWith("--") && token.length > 2 ? token.slice(2).toLowerCase() : null;
+    if (flag && keepFlag(flag)) flags[flag] = true;
     else words.push(token);
   }
   return { name: name.toLowerCase(), words, flags };
@@ -27,7 +28,10 @@ export function tokenize(line) {
 
 /** "score <TICKER> [--sample]": the usage line, built from the spec. */
 export function usage(cmd) {
-  const args = (cmd.args ?? []).map((a) => (a.required ? `<${a.name}>` : `[${a.name}]`));
+  const args = (cmd.args ?? []).map((a) => {
+    const n = a.rest ? `${a.name}...` : a.name;
+    return a.required ? `<${n}>` : `[${n}]`;
+  });
   const flags = Object.keys(cmd.flags ?? {}).map((f) => `[--${f}]`);
   return [cmd.name, ...args, ...flags].join(" ");
 }
@@ -46,17 +50,20 @@ export function createShell(commands) {
    * Returns { cmd, ctx } or { error }.
    */
   function parse(line) {
-    const { name, words, flags } = tokenize(line);
-    const cmd = byName.get(name);
-    if (!cmd) return { error: `Unknown command: ${name}. Type help.` };
+    const cmd = byName.get(tokenize(line).name);
+    if (!cmd) return { error: `Unknown command: ${tokenize(line).name}. Type help.` };
 
     const known = cmd.flags ?? {};
+    // A command whose last argument takes the rest of the line (free text)
+    // keeps any --word it doesn't know as part of that text.
+    const hasRest = (cmd.args ?? []).some((a) => a.rest);
+    const { words, flags } = tokenize(line, (f) => !hasRest || f in known);
     const unknownFlag = Object.keys(flags).find((f) => !(f in known));
     if (unknownFlag) return { cmd, error: `Unknown option --${unknownFlag}. Usage: ${usage(cmd)}` };
 
     const args = {};
     for (const [i, spec] of (cmd.args ?? []).entries()) {
-      let value = words[i];
+      let value = spec.rest ? (words.slice(i).join(" ") || undefined) : words[i];
       if (value == null) {
         if (spec.required) return { cmd, error: `usage: ${usage(cmd)}` };
         continue;

@@ -4,6 +4,8 @@ export interface ArgSpec {
   key?: string;
   required?: boolean;
   upper?: boolean;
+  /** Last argument only: takes the rest of the line as free text. */
+  rest?: boolean;
   choices?: () => string[];
   suggest?: () => string[];
 }
@@ -18,7 +20,7 @@ export interface Command {
   hidden?: boolean;
   run: (ctx: Ctx) => unknown;
 }
-export function tokenize(line: string): { name: string; words: string[]; flags: Record<string, boolean> };
+export function tokenize(line: string, keepFlag?: (flag: string) => boolean): { name: string; words: string[]; flags: Record<string, boolean> };
 export function usage(cmd: Command): string;
 export function createShell(commands: Command[]): {
   parse(line: string): { cmd?: Command; ctx?: Ctx; error?: string };
