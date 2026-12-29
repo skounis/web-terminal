@@ -66,3 +66,7 @@ createTerminal({ ..., plugins: [emailGate({ free: 3, prefix: "myapp" })] });
 - `src/terminal.css`: the look
 
 The terminal fills the page, because `terminal.css` styles `body`.
+
+## Licence
+
+Copyright 2026 Stavros Kounis. Licensed under the [Apache License 2.0](LICENSE).
